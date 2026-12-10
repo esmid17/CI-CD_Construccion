@@ -36,3 +36,52 @@ jobs:
           name: cobertura-persona
           path: LostObjectsSystem-Development/backend/coverage/
           if-no-files-found: warn
+
+  integrar-auth:
+    name: Integración HTTP de identidad (Lab 04)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: espe_admin
+          POSTGRES_PASSWORD: ci_auth_test_password
+          POSTGRES_DB: objetos_perdidos_test
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -U espe_admin -d objetos_perdidos_test"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: LostObjectsSystem-Development/backend
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5434'
+      DB_USER: espe_admin
+      DB_PASSWORD: ci_auth_test_password
+      DB_NAME: objetos_perdidos_test
+      JWT_SECRET: ci_only_jwt_signing_secret_at_least_32_chars
+      OTP_PEPPER: ci_only_otp_pepper_secret_at_least_32_chars
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v6
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: LostObjectsSystem-Development/backend/package-lock.json
+      - name: Instalar dependencias exactas
+        run: npm ci
+      - name: Preparar esquema exclusivo de pruebas
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq postgresql-client
+          fi
+          sed -e '/^\\restrict /d' -e '/^\\unrestrict /d' ../database/01_schema.sql > /tmp/lab04_schema.sql
+          PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -p 5434 -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 -f /tmp/lab04_schema.sql
+          PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -p 5434 -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 -f ../database/02_auth.sql
+      - name: Ejecutar pruebas HTTP con PostgreSQL
+        run: npm run test:e2e:lab04

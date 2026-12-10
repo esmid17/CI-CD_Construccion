@@ -1,4 +1,11 @@
-import { Column, Entity, JoinColumn, OneToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  OneToOne,
+  OneToMany,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { Persona } from '../../persona/entities/persona.entity';
 import { UsuarioRol } from '../../usuario-rol/entities/usuario-rol.entity';
 
@@ -15,6 +22,9 @@ export class Usuario {
 
   @Column({ type: 'boolean', default: true })
   estado: boolean;
+
+  @Column({ type: 'boolean', default: false })
+  correo_verificado: boolean;
 
   @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   fecha_creacion: Date;
