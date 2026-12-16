@@ -7,6 +7,7 @@ import { PersonaModule } from './persona/persona.module';
 import { RolModule } from './rol/rol.module';
 import { UsuarioModule } from './usuario/usuario.module';
 import { UsuarioRolModule } from './usuario-rol/usuario-rol.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -19,11 +20,13 @@ import { UsuarioRolModule } from './usuario-rol/usuario-rol.module';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
-        host: 'localhost',
-        port: 5434,
-        username: 'espe_admin',
-        password: configService.get<string>('POSTGRES_PASSWORD'),
-        database: 'objetos_perdidos_db',
+        host: configService.get<string>('DB_HOST') ?? 'localhost',
+        port: Number(configService.get<string>('DB_PORT') ?? 5434),
+        username: configService.get<string>('DB_USER') ?? 'espe_admin',
+        password:
+          configService.get<string>('DB_PASSWORD') ??
+          configService.getOrThrow<string>('POSTGRES_PASSWORD'),
+        database: configService.get<string>('DB_NAME') ?? 'objetos_perdidos_db',
         autoLoadEntities: true,
         synchronize: false,
       }),
@@ -32,6 +35,7 @@ import { UsuarioRolModule } from './usuario-rol/usuario-rol.module';
     RolModule,
     UsuarioModule,
     UsuarioRolModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
