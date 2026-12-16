@@ -127,6 +127,10 @@ describe('Laboratorio 04: registro, correo, JWT y roles', () => {
       .post('/auth/verificar')
       .send({ username, codigo: codigoRecibido })
       .expect(201);
+    await request(app.getHttpServer())
+      .post('/auth/verificar')
+      .send({ username, codigo: codigoRecibido })
+      .expect(400);
 
     await request(app.getHttpServer())
       .post('/auth/login')
@@ -137,7 +141,21 @@ describe('Laboratorio 04: registro, correo, JWT y roles', () => {
       .send({ username, password })
       .expect(201);
     accessToken = respuesta.body.access_token;
+    expect(respuesta.body.expires_in).toBe(1800);
     expect(accessToken.split('.')).toHaveLength(3);
+
+    await request(app.getHttpServer())
+      .get('/auth/perfil')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(200);
+    await request(app.getHttpServer())
+      .get('/auth/perfil')
+      .set('Authorization', 'Bearer token.invalido.falso')
+      .expect(401);
+    await request(app.getHttpServer())
+      .get('/auth/admin/usuarios')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(403);
   });
 
   it('bloquea Persona y Rol sin rol admin y permite el acceso al administrador', async () => {

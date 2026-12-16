@@ -247,7 +247,7 @@ export class AuthService {
       sub: usuario.id_usuario,
       username: usuario.username,
     });
-    return { access_token, token_type: 'Bearer', expires_in: 900 };
+    return { access_token, token_type: 'Bearer', expires_in: 1800 };
   }
 
   async listarUsuarios() {
