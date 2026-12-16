@@ -36,7 +36,6 @@ jobs:
           name: cobertura-persona
           path: LostObjectsSystem-Development/backend/coverage/
           if-no-files-found: warn
-
   integrar-auth:
     name: Integración HTTP de identidad (Lab 04)
     runs-on: ubuntu-latest
